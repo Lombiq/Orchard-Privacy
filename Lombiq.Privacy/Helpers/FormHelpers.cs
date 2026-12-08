@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Lombiq.Privacy.Helpers;
 
-public class FormHelpers
+public static class FormHelpers
 {
     public static bool IsUnchecked(IEnumerable<string> checkboxValues) =>
         checkboxValues.Any(value => !bool.TryParse(value, out var isChecked) || !isChecked);
