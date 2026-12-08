@@ -12,6 +12,8 @@ namespace Lombiq.Privacy.Handlers;
 
 public class RegistrationFormEventHandler : RegistrationFormEventsBase
 {
+    private const string RegistrationCheckbox = nameof(PrivacyRegistrationConsentCheckboxViewModel.RegistrationCheckbox);
+
     private readonly IHttpContextAccessor _hca;
     private readonly IStringLocalizer T;
     private readonly IPrivacyConsentService _consentService;
@@ -30,19 +32,15 @@ public class RegistrationFormEventHandler : RegistrationFormEventsBase
 
     public override Task RegistrationValidationAsync(Action<string, string> reportError)
     {
-        var registrationCheckbox = _hca
+        var registrationCheckboxUnchecked = _hca
             .HttpContext?
             .Request
-            .Form["RegisterUserForm." + nameof(PrivacyRegistrationConsentCheckboxViewModel.RegistrationCheckbox)]
-                .Select(bool.Parse)
-                .ToList();
+            .Form["RegisterUserForm." + RegistrationCheckbox]
+            .Any(value => !bool.TryParse(value, out var isChecked) || !isChecked);
 
-        if (registrationCheckbox == null ||
-            (registrationCheckbox.Count > 0 && !registrationCheckbox.Contains(value: true)))
+        if (registrationCheckboxUnchecked == true)
         {
-            reportError(
-                nameof(PrivacyRegistrationConsentCheckboxViewModel.RegistrationCheckbox),
-                T["You have to accept the privacy policy."]);
+            reportError(RegistrationCheckbox, T["You have to accept the privacy policy."]);
         }
 
         return Task.CompletedTask;
