@@ -3,6 +3,7 @@ using Lombiq.Privacy.Tests.UI.Constants;
 using Lombiq.Tests.UI.Extensions;
 using Lombiq.Tests.UI.Services;
 using OpenQA.Selenium;
+using Shouldly;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -35,7 +36,7 @@ public static class UITestContextExtensions
     {
         const string cookieName = ".AspNet.Consent";
 
-        var cookies = context.Driver.Manage().Cookies;
+        var cookies = context.Driver.ShouldNotBeNull().Manage().Cookies;
         var consentCookie = cookies
             .AllCookies
             .FirstOrDefault(cookie => cookieName.EqualsOrdinalIgnoreCase(cookie.Name));
