@@ -32,10 +32,9 @@ public class PrivacyConsentService : IPrivacyConsentService
         _userServiceLazy = userServiceLazy;
     }
 
-    public async Task<bool> IsConsentBannerNeededAsync(HttpContext httpContext)
+    public async Task<bool> IsConsentBannerNeededAsync(HttpContext? httpContext)
     {
-        var consentFeature = httpContext.Features.Get<ITrackingConsentFeature>();
-        if (!consentFeature.IsConsentNeeded)
+        if (httpContext?.Features.Get<ITrackingConsentFeature>()?.IsConsentNeeded != true)
         {
             return false;
         }
@@ -46,27 +45,27 @@ public class PrivacyConsentService : IPrivacyConsentService
             return user is not User orchardUser || !orchardUser.Has<PrivacyConsent>();
         }
 
-        var cookieConsent = httpContext.Request.Cookies[_cookiePolicyOptions.Value.ConsentCookie.Name];
-        return cookieConsent == null;
+        return _cookiePolicyOptions.Value.ConsentCookie.Name is { } cookieName &&
+            httpContext.Request.Cookies[cookieName] == null;
     }
 
-    public async Task<bool> IsConsentNeededAsync(HttpContext httpContext)
+    public async Task<bool> IsConsentNeededAsync(HttpContext? httpContext)
     {
-        if (httpContext.User.Identity?.IsAuthenticated ?? false)
+        if (httpContext?.User.Identity?.IsAuthenticated != true)
         {
-            var user = await _userServiceLazy.Value.GetAuthenticatedUserAsync(httpContext.User);
-
-            return
-                user is not User orchardUser ||
-                !(orchardUser.Has<PrivacyConsent>() && orchardUser.GetOrCreate<PrivacyConsent>().Accepted);
+            return true;
         }
 
-        return true;
+        var user = await _userServiceLazy.Value.GetAuthenticatedUserAsync(httpContext.User);
+
+        return
+            user is not User orchardUser ||
+            !(orchardUser.Has<PrivacyConsent>() && orchardUser.GetOrCreate<PrivacyConsent>().Accepted);
     }
 
-    public async Task<bool> IsUserAcceptedConsentAsync(HttpContext httpContext)
+    public async Task<bool> IsUserAcceptedConsentAsync(HttpContext? httpContext)
     {
-        if (httpContext.User.Identity?.IsAuthenticated ?? false)
+        if (httpContext?.User.Identity?.IsAuthenticated == true)
         {
             var user = await _userServiceLazy.Value.GetAuthenticatedUserAsync(httpContext.User);
 
@@ -76,8 +75,10 @@ public class PrivacyConsentService : IPrivacyConsentService
                 orchardUser.GetOrCreate<PrivacyConsent>().Accepted;
         }
 
-        var cookieConsent = httpContext.Request.Cookies[_cookiePolicyOptions.Value.ConsentCookie.Name];
-        return !string.IsNullOrEmpty(cookieConsent) && StringExtensions.EqualsOrdinalIgnoreCase(cookieConsent, "yes");
+        return
+            _cookiePolicyOptions.Value.ConsentCookie.Name is { } cookieName &&
+            httpContext?.Request.Cookies[cookieName] is { } cookieConsent &&
+            StringExtensions.EqualsOrdinalIgnoreCase(cookieConsent, "yes");
     }
 
     public async Task StoreUserConsentAsync(ClaimsPrincipal user) =>

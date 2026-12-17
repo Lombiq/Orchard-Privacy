@@ -1,3 +1,4 @@
+using Lombiq.Privacy.Helpers;
 using Lombiq.Privacy.Models;
 using Lombiq.Privacy.Services;
 using Microsoft.AspNetCore.Http;
@@ -6,15 +7,17 @@ using OrchardCore.DisplayManagement.ModelBinding;
 using OrchardCore.Workflows.Abstractions.Models;
 using OrchardCore.Workflows.Activities;
 using OrchardCore.Workflows.Models;
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace Lombiq.Privacy.Activities;
 
 public class ValidatePrivacyConsentCheckboxTask : TaskActivity
 {
+    private const string Valid = nameof(Valid);
+    private const string Invalid = nameof(Invalid);
+    private const string Done = nameof(Done);
+
     private readonly IUpdateModelAccessor _updateModelAccessor;
     private readonly IStringLocalizer T;
     private readonly IHttpContextAccessor _hca;
@@ -50,22 +53,20 @@ public class ValidatePrivacyConsentCheckboxTask : TaskActivity
         ActivityContext activityContext)
     {
         // If the user has already accepted the privacy statement, it doesn't need to validate that form again.
-        if (await _consentService.IsUserAcceptedConsentAsync(_hca.HttpContext))
-            return Outcomes("Done", "Valid");
+        if (_hca.HttpContext == null || await _consentService.IsUserAcceptedConsentAsync(_hca.HttpContext))
+            return Outcomes(Done, Valid);
 
         const string consentCheckboxName = $"{nameof(PrivacyConsentCheckboxPart)}.{nameof(PrivacyConsentCheckboxPart.ConsentCheckbox)}";
-        var form = _hca.HttpContext.Request.Form;
-        var consentCheckboxValue = form[consentCheckboxName].Select(bool.Parse);
-        var isValid = consentCheckboxValue.Contains(value: true);
-        var outcome = isValid ? "Valid" : "Invalid";
+        var isUnchecked = FormHelpers.IsUnchecked(_hca.HttpContext, consentCheckboxName);
+        var outcome = isUnchecked ? Invalid : Valid;
 
-        if (!isValid)
+        if (isUnchecked)
         {
             var updater = _updateModelAccessor.ModelUpdater;
 
             updater?.ModelState.TryAddModelError(consentCheckboxName, T["You have to accept the privacy policy."]);
         }
 
-        return Outcomes("Done", outcome);
+        return Outcomes(Done, outcome);
     }
 }

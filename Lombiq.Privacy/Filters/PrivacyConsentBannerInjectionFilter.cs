@@ -28,7 +28,9 @@ public sealed class PrivacyConsentBannerInjectionFilter : IAsyncResultFilter
 
     public async Task OnResultExecutionAsync(ResultExecutingContext context, ResultExecutionDelegate next)
     {
-        if (context.IsNotFullViewRendering() || !await _consentService.IsConsentBannerNeededAsync(_hca.HttpContext))
+        if (context.IsNotFullViewRendering() ||
+            _hca.HttpContext == null ||
+            !await _consentService.IsConsentBannerNeededAsync(_hca.HttpContext))
         {
             await next();
             return;
