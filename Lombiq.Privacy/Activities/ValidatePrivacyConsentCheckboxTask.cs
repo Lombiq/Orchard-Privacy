@@ -57,10 +57,10 @@ public class ValidatePrivacyConsentCheckboxTask : TaskActivity
             return Outcomes(Done, Valid);
 
         const string consentCheckboxName = $"{nameof(PrivacyConsentCheckboxPart)}.{nameof(PrivacyConsentCheckboxPart.ConsentCheckbox)}";
-        var isUnchecked = FormHelpers.IsUnchecked(_hca.HttpContext, consentCheckboxName);
-        var outcome = isUnchecked ? Invalid : Valid;
+        var isChecked = FormHelpers.IsAnyChecked(_hca.HttpContext, consentCheckboxName) == true;
+        var outcome = isChecked ? Valid : Invalid;
 
-        if (isUnchecked)
+        if (!isChecked)
         {
             var updater = _updateModelAccessor.ModelUpdater;
 

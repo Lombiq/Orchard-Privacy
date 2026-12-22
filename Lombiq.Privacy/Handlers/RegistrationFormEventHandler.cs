@@ -32,7 +32,7 @@ public class RegistrationFormEventHandler : RegistrationFormEventsBase
 
     public override Task RegistrationValidationAsync(Action<string, string> reportError)
     {
-        if (FormHelpers.IsUnchecked(_hca.HttpContext, "RegisterUserForm." + RegistrationCheckbox))
+        if (FormHelpers.IsAnyChecked(_hca.HttpContext, "RegisterUserForm." + RegistrationCheckbox) == false)
         {
             reportError(RegistrationCheckbox, T["You have to accept the privacy policy."]);
         }
