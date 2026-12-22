@@ -11,10 +11,10 @@ public static class FormHelpers
     /// Returns a value indicating if any of the provided values parse as <see langword="true"/>. If there were no
     /// values, <see langword="null"/> is returned.
     /// </summary>
-    public static bool? IsAnyChecked(IEnumerable<string>? checkboxValues)
+    public static bool? IsAnyChecked(IEnumerable<string> checkboxValues)
     {
-        var values = checkboxValues?.AsList();
-        return values is null || values.Count == 0
+        var values = checkboxValues.AsList();
+        return values.Count == 0
             ? null
             : values.Any(ConversionHelpers.IsTrue);
     }
