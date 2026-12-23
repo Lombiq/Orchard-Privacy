@@ -17,7 +17,7 @@ public interface IPrivacyConsentService
     /// </summary>
     /// <param name="httpContext">The current HTTP context.</param>
     /// <returns><see langword="true"/> if it needs to display the banner, <see langword="false"/> otherwise.</returns>
-    Task<bool> IsConsentBannerNeededAsync(HttpContext httpContext);
+    Task<bool> IsConsentBannerNeededAsync(HttpContext? httpContext);
 
     /// <summary>
     /// Decides whether in the current HTTP context it is required to accept this privacy statement.
@@ -27,7 +27,7 @@ public interface IPrivacyConsentService
     /// <see langword="true"/> if the consent must be accepted in the current context, <see langword="false"/>
     /// otherwise.
     /// </returns>
-    Task<bool> IsConsentNeededAsync(HttpContext httpContext);
+    Task<bool> IsConsentNeededAsync(HttpContext? httpContext);
 
     /// <summary>
     /// Decides whether the user already accepts the privacy policy in the given context.
@@ -36,7 +36,7 @@ public interface IPrivacyConsentService
     /// <returns>
     /// <see langword="true"/> if the user already accepted the privacy consent, <see langword="false"/> otherwise.
     /// </returns>
-    Task<bool> IsUserAcceptedConsentAsync(HttpContext httpContext);
+    Task<bool> IsUserAcceptedConsentAsync(HttpContext? httpContext);
 
     /// <summary>
     /// Stores the user's acceptance of a privacy statement.
