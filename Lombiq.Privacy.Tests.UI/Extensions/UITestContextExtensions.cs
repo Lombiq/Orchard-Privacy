@@ -36,7 +36,7 @@ public static class UITestContextExtensions
     {
         const string cookieName = ".AspNet.Consent";
 
-        var cookies = context.Driver.ShouldNotBeNull().Manage().Cookies;
+        var cookies = context.Driver.Manage().Cookies;
         var consentCookie = cookies
             .AllCookies
             .FirstOrDefault(cookie => cookieName.EqualsOrdinalIgnoreCase(cookie.Name));
