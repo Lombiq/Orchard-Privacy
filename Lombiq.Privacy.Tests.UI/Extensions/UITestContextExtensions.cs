@@ -3,7 +3,6 @@ using Lombiq.Privacy.Tests.UI.Constants;
 using Lombiq.Tests.UI.Extensions;
 using Lombiq.Tests.UI.Services;
 using OpenQA.Selenium;
-using Shouldly;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
