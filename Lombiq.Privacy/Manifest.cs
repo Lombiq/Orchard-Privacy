@@ -39,8 +39,8 @@ using static Lombiq.Privacy.Constants.FeatureNames;
     Dependencies = [
         Module,
         RegistrationConsent,
-        "OrchardCore.Users.ExternalAuthentication"
-        ]
+        "OrchardCore.Users.ExternalAuthentication",
+    ]
 )]
 
 [assembly: Feature(
