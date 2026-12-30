@@ -23,8 +23,8 @@ public sealed class PrivacyConsentCheckboxPartDisplayDriver : ContentPartDisplay
 
     // If the user has already accepted the privacy statement, it doesn't need to display the checkbox.
     // Except if its configuration explicitly ignores the fact of acceptance.
-    public override async Task<IDisplayResult> DisplayAsync(PrivacyConsentCheckboxPart part, BuildPartDisplayContext context) =>
-        (part.ShowAlways ?? false) || !await _consentService.IsUserAcceptedConsentAsync(_hca.HttpContext)
+    public override async Task<IDisplayResult?> DisplayAsync(PrivacyConsentCheckboxPart part, BuildPartDisplayContext context) =>
+        part.ShowAlways == true || (_hca.HttpContext != null && !await _consentService.IsUserAcceptedConsentAsync(_hca.HttpContext))
             ? Initialize<PrivacyConsentCheckboxPartViewModel>(
                 GetDisplayShapeType(context),
                 viewModel => viewModel.ConsentCheckbox = part.ConsentCheckbox).Location("Detail", "Content")
